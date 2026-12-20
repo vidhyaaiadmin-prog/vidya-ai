@@ -29,9 +29,14 @@ export async function GET(req: NextRequest) {
     },
   });
 
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
-
-  if (error) {
+  // A Supabase network blip during exchange would otherwise 500 the user on
+  // their first click of the verification link; redirect gracefully instead.
+  try {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) {
+      return NextResponse.redirect(new URL('/login?error=verification_failed', origin));
+    }
+  } catch {
     return NextResponse.redirect(new URL('/login?error=verification_failed', origin));
   }
 

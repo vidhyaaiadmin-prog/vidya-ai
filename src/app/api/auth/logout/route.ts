@@ -20,6 +20,10 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  await supabase.auth.signOut({ scope: 'local' });
+  // Swallow Supabase network blips: the client already drops cookies, so a
+  // signOut throw here still leaves the user signed out — don't 500 on it.
+  try {
+    await supabase.auth.signOut({ scope: 'local' });
+  } catch {}
   return res;
 }
