@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const { messages, role, major = 'Engineering', language, turnCount = 0 } = g.data as any;
-    const reply = await callGeminiChat(messages, SYSTEM(role, major, language), g.userId ?? 'anonymous', 'interview');
+    const reply = await callGeminiChat(messages, SYSTEM(role, major, language), g.userId, 'interview');
     return json({ reply, is_final: turnCount >= 6 });
   } catch (err) { return safeError(err); }
 }

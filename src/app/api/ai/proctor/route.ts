@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
       image, 'image/jpeg',
       `You are an exam proctor reviewing one webcam frame. Answer ONLY JSON: {"ok": true|false, "flag": "short reason or empty string"}.
 Flag false ONLY for a clear integrity concern: no person visible, more than one person visible, a phone/second screen/notes clearly visible. Do NOT flag normal things: looking down briefly, lighting, glasses, background objects, minor movement.`,
-      g.userId ?? 'anonymous', 'plagiarism', // reuse 'plagiarism' feature slot — no separate enum entry needed for this low-volume check
+      g.userId, 'plagiarism', // reuse 'plagiarism' feature slot — no separate enum entry needed for this low-volume check
     );
 
     const match = raw.match(/\{[\s\S]*\}/);

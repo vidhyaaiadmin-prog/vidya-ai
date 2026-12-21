@@ -186,6 +186,13 @@ export function json(body: object, status = 200): NextResponse {
 export function safeError(err: unknown): NextResponse {
   // Log full error server-side only
   console.error('[API ERROR]', err);
+  // Narrow mapping for the two retryable status codes the Gemini SDK surfaces
+  // under load (429 quota, 503 overloaded). Users see "try again in a moment"
+  // instead of a scary generic 500. Every other error path is unchanged.
+  const status = (err as { status?: number } | null)?.status;
+  if (status === 429 || status === 503) {
+    return json({ error: 'The AI is briefly overloaded. Please try again in a moment.' }, 429);
+  }
   // Client gets a generic message — never stack traces, keys, or paths
   return json({ error: 'Something went wrong. Please try again.' }, 500);
 }
