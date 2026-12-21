@@ -13,7 +13,11 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const supabaseReady = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
-const PROTECTED_PATHS = ['/home', '/doubt', '/quiz', '/flashcards', '/planner', '/career', '/interview', '/pyq', '/analytics', '/profile', '/leaderboard', '/resources', '/plagiarism', '/certifications', '/admin'];
+// Deny-by-default: anything not in PUBLIC_PATHS and not an /api/* route
+// requires a Supabase session. Adding a new dashboard route under
+// src/app/(dashboard)/ no longer needs a middleware edit.
+const PUBLIC_PATHS = ['/', '/login', '/onboarding', '/privacy', '/offline', '/auth', '/sw.js'];
+// Logged-in users shouldn't see the auth screens — bounce them home.
 const AUTH_PATHS = ['/login', '/onboarding'];
 
 function matches(pathname: string, paths: string[]) {
@@ -64,8 +68,8 @@ export async function middleware(req: NextRequest) {
   // API routes handle their own auth (Bearer token via requireAuth) — never redirect them.
   const isApiRoute = req.nextUrl.pathname.startsWith('/api/');
 
-  // ── Fail closed: if Supabase isn't configured, block protected routes ──
-  if (!supabaseReady && !isApiRoute && matches(req.nextUrl.pathname, PROTECTED_PATHS)) {
+  // ── Fail closed: if Supabase isn't configured, block every non-public route ──
+  if (!supabaseReady && !isApiRoute && !matches(req.nextUrl.pathname, PUBLIC_PATHS)) {
     return applySecurityHeaders(NextResponse.redirect(new URL('/login', req.url)));
   }
 
@@ -88,7 +92,7 @@ export async function middleware(req: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser();
     const pathname = req.nextUrl.pathname;
 
-    if (!user && matches(pathname, PROTECTED_PATHS)) {
+    if (!user && !matches(pathname, PUBLIC_PATHS)) {
       return applySecurityHeaders(NextResponse.redirect(new URL('/login', req.url)));
     }
     if (user && matches(pathname, AUTH_PATHS)) {

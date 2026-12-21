@@ -9,6 +9,7 @@ export interface User {
   semester: number;
   goal: string[];
   language: Language;
+  role: string;                      // 'student' | 'institution_admin' | …
   institution_id: string;
   institution_name?: string;
   created_at: string;

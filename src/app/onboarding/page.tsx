@@ -155,7 +155,7 @@ export default function OnboardingPage() {
         // Local/dev mode — no backend configured, keep everything client-side.
         const newUser: User = {
           id: crypto.randomUUID(), name: name.trim(), major: major as Major, goal, language,
-          semester: 1, institution_id: institutionId, institution_name: institutionName,
+          semester: 1, role: 'student', institution_id: institutionId, institution_name: institutionName,
           created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
         };
         setUser(newUser);

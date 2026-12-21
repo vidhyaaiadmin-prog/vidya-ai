@@ -200,7 +200,7 @@ export async function guard(
     requireUser?: boolean;
   } = {},
 ): Promise<
-  { ok: true; data: Record<string, unknown>; userId?: string }
+  { ok: true; data: Record<string, unknown>; userId: string }
   | { ok: false; response: NextResponse }
 > {
   // Rate limit
@@ -249,5 +249,7 @@ export async function guard(
     return { ok: true, data, userId: auth.userId };
   }
 
-  return { ok: true, data };
+  // Unauth'd callers still get a stable sentinel so routes can drop their
+  // `g.userId ?? 'anonymous'` boilerplate without undefined access.
+  return { ok: true, data, userId: 'anonymous' };
 }

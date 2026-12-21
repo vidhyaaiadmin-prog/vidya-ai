@@ -7,7 +7,7 @@ const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
 // One gate, used everywhere (DRY): true only when keys are configured
 export const supabaseReady = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
-export const adminReady = Boolean(SUPABASE_URL && SUPABASE_SERVICE_KEY);
+const adminReady = Boolean(SUPABASE_URL && SUPABASE_SERVICE_KEY);
 
 // ─── Browser client (null in local mode — callers skip DB) ──
 export function createClient() {
