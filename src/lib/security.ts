@@ -215,6 +215,15 @@ export async function guard(
     return { ok: false, response: json({ error: 'Too many requests. Slow down.' }, 429) };
   }
 
+  // Auth runs before body parsing / schema validation so unauth'd callers
+  // never learn which fields a protected endpoint requires (pentest #10).
+  let userId = 'anonymous';
+  if (opts.requireUser) {
+    const auth = await requireAuth(req);
+    if (!auth.ok) return auth;
+    userId = auth.userId;
+  }
+
   // Parse body safely
   let body: Record<string, unknown> = {};
   try { body = await req.json(); } catch {
@@ -249,14 +258,5 @@ export async function guard(
     }
   }
 
-  // Auth
-  if (opts.requireUser) {
-    const auth = await requireAuth(req);
-    if (!auth.ok) return auth;
-    return { ok: true, data, userId: auth.userId };
-  }
-
-  // Unauth'd callers still get a stable sentinel so routes can drop their
-  // `g.userId ?? 'anonymous'` boilerplate without undefined access.
-  return { ok: true, data, userId: 'anonymous' };
+  return { ok: true, data, userId };
 }

@@ -4,6 +4,7 @@ import { persist } from 'zustand/middleware';
 import type { User, UserProgress, UserAchievement } from '@/types';
 import { createClient } from '@/lib/supabase';
 import { XP_REWARDS, type XPEvent } from '@/lib/utils';
+import { authFetch } from '@/lib/api-client';
 
 // Which user_progress counter (if any) a given XP event should bump by 1.
 const COUNTER_EVENTS: Partial<Record<XPEvent, keyof UserProgress>> = {
@@ -27,7 +28,6 @@ interface UserState {
 
   addXP:          (event: XPEvent) => Promise<void>;
   fetchProgress:  () => Promise<void>;
-  updateStreak:   () => Promise<void>;
 }
 
 export const useUserStore = create<UserState>()(
@@ -62,13 +62,13 @@ export const useUserStore = create<UserState>()(
         // Optimistic update — instant UI, always works
         set({ progress: { ...progress, xp: newXP, ...counterUpdate } });
 
-        // Persist to DB only when Supabase is configured
-        const db = createClient();
-        if (!db) return;
+        // Persist via the XP server route — the server re-derives the amount
+        // from the event name and writes both tables, so a tampered client
+        // can't PATCH its XP to arbitrary values (pentest findings #3, #4).
+        if (!createClient()) return;  // local/dev mode — no backend
         try {
-          await db.from('user_progress').update({ xp: newXP, ...counterUpdate }).eq('user_id', user.id);
-          await db.from('xp_events').insert({ user_id: user.id, event, amount });
-        } catch { /* offline or DB down — local state already updated */ }
+          await authFetch('/api/user/xp', { event });
+        } catch { /* offline or server down — local state already updated */ }
       },
 
       fetchProgress: async () => {
@@ -87,29 +87,6 @@ export const useUserStore = create<UserState>()(
         } catch { /* keep local progress */ }
       },
 
-      updateStreak: async () => {
-        const { user, progress } = get();
-        if (!user || !progress) return;
-
-        const db = createClient();
-        if (!db) return;
-        const lastActive = new Date(progress.last_active);
-        const today = new Date();
-        const dayDiff = Math.floor(
-          (today.setHours(0,0,0,0) - lastActive.setHours(0,0,0,0)) / 86400000
-        );
-
-        let newStreak = progress.streak;
-        if (dayDiff === 1) newStreak += 1;       // Consecutive day
-        else if (dayDiff > 1) newStreak = 1;     // Broken streak
-
-        await db.from('user_progress').update({
-          streak: newStreak,
-          last_active: new Date().toISOString(),
-        }).eq('user_id', user.id);
-
-        set({ progress: { ...progress, streak: newStreak } });
-      },
     }),
     {
       name: 'vidya-user',

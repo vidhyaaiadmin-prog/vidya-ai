@@ -7,7 +7,6 @@ import { useUserStore } from '@/lib/stores';
 import { XP_REWARDS, cn, celebrate, shuffle } from '@/lib/utils';
 import { authFetch } from '@/lib/api-client';
 import { useVaultMode } from '@/lib/useVaultMode';
-import { createClient } from '@/lib/supabase';
 import type { QuizQuestion, Difficulty } from '@/types';
 import toast from 'react-hot-toast';
 
@@ -395,15 +394,17 @@ export default function QuizPage() {
         setStartTime(Math.floor(Date.now() / 1000));
         setPhase('quiz');
 
-        const db = createClient();
-        if (db && user) {
-          const { data: row } = await db.from('quizzes').insert({
-            user_id: user.id,
-            subject: s,
-            difficulty: d,
-            questions: qs,
-          }).select('id').single();
-          if (row) setQuizId(row.id);
+        if (user) {
+          try {
+            const startRes = await authFetch('/api/user/quiz-save', {
+              action: 'start',
+              subject: s,
+              difficulty: d,
+              questions: qs,
+            });
+            const startData = await startRes.json();
+            if (startData.quizId) setQuizId(startData.quizId);
+          } catch { /* persist is optional — quiz still works in-memory */ }
         }
       } else {
         toast.error('Could not generate quiz. Try a different topic.');
@@ -445,20 +446,16 @@ export default function QuizPage() {
         celebrate();
         setPhase('result');
 
-        const finalAnswers = [...newAnswers];
-        const finalScore = finalAnswers.filter((a, i) => a === questions[i]?.answer).length;
-        const totalXP = finalAnswers.reduce<number>((sum, a, i) =>
-          sum + (a === questions[i]?.answer ? XP_REWARDS.quiz_correct : XP_REWARDS.quiz_wrong), 0,
-        ) + XP_REWARDS.quiz_completed;
-        const db = createClient();
-        if (db && quizId) {
-          await db.from('quizzes').update({
-            answers: finalAnswers,
-            score: finalScore,
-            time_taken: elapsed,
-            xp_earned: totalXP,
-            completed_at: new Date().toISOString(),
-          }).eq('id', quizId);
+        if (quizId) {
+          try {
+            // Server re-grades from stored questions so a tampered client
+            // can't claim a higher score than it actually earned.
+            await authFetch('/api/user/quiz-save', {
+              action: 'complete',
+              quizId,
+              answers: newAnswers,
+            });
+          } catch { /* result already shown; persistence is best-effort */ }
         }
       }
     }, 2000);

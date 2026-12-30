@@ -8,6 +8,7 @@ import { useUserStore } from '@/lib/stores';
 import { xpProgress, formatXP, LANG_NAMES, cn } from '@/lib/utils';
 import { performLogout } from '@/lib/logout';
 import { createClient } from '@/lib/supabase';
+import { authFetch } from '@/lib/api-client';
 import type { Language } from '@/types';
 import toast from 'react-hot-toast';
 
@@ -35,8 +36,9 @@ export default function ProfilePage() {
     if (!user) return;
     setUser({ ...user, language: code });
     setLangPickerOpen(false);
-    const db = createClient();
-    if (db) await db.from('users').update({ language: code }).eq('id', user.id);
+    if (createClient()) {
+      await authFetch('/api/user/profile-update', { language: code });
+    }
     toast.success(`Language set to ${LANG_NAMES[code]}`);
   };
 
