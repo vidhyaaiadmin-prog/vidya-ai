@@ -215,11 +215,11 @@ export function Modal({ open, onClose, title, children, size = 'md' }: ModalProp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-[rgba(10,37,64,0.35)] backdrop-blur-sm" />
       <div
         className={cn(
           'relative w-full rounded-2xl border border-card-border bg-card',
-          'shadow-[0_24px_80px_rgba(0,0,0,0.8)] animate-scale-in',
+          'shadow-[0_24px_64px_rgba(10,37,64,0.18),0_4px_16px_rgba(10,37,64,0.08)] animate-scale-in',
           sizeMap[size],
         )}
         onClick={e => e.stopPropagation()}
