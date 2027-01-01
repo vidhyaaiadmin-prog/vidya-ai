@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Toaster } from 'react-hot-toast';
+import { Analytics } from '@vercel/analytics/react';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 import AuthProvider from '@/components/AuthProvider';
 import './globals.css';
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans bg-navy antialiased">
         <AuthProvider>{children}</AuthProvider>
         <ServiceWorkerRegister />
+        <Analytics />
         <Toaster
           position="top-center"
           toastOptions={{
