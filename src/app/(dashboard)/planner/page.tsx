@@ -14,7 +14,7 @@ const HOURS_OPTIONS = ['2', '3', '4', '5', '6', '8'];
 
 const PRESET_EXAMS = [
   { name: 'GATE 2027', date: '2027-02-07', subjects: 'Engineering Mathematics, General Aptitude, Core Subject (CSE/ECE/ME/CE)' },
-  { name: 'CAT 2026', date: '2026-11-29', subjects: 'Quantitative Aptitude, Verbal Ability & Reading Comprehension, Data Interpretation & Logical Reasoning' },
+  { name: 'CAT 2027', date: '2027-11-28', subjects: 'Quantitative Aptitude, Verbal Ability & Reading Comprehension, Data Interpretation & Logical Reasoning' },
   { name: 'University Semester Exam', date: '', subjects: '' },
 ];
 
