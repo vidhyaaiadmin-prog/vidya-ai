@@ -16,7 +16,7 @@ const supabaseReady = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 // Deny-by-default: anything not in PUBLIC_PATHS and not an /api/* route
 // requires a Supabase session. Adding a new dashboard route under
 // src/app/(dashboard)/ no longer needs a middleware edit.
-const PUBLIC_PATHS = ['/', '/login', '/onboarding', '/privacy', '/offline', '/auth', '/sw.js'];
+const PUBLIC_PATHS = ['/', '/login', '/onboarding', '/privacy', '/terms', '/refund-policy', '/contact', '/offline', '/auth', '/sw.js'];
 // Logged-in users shouldn't see the auth screens — bounce them home.
 const AUTH_PATHS = ['/login', '/onboarding'];
 
